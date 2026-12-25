@@ -1,0 +1,89 @@
+rules_version = '2';
+
+// =========================================================
+// Firestore security rules — Reden & Josefa RSVP
+// Firebase console → Firestore Database → Rules → paste → Publish
+// Guest photos are stored in Firestore. Do not enable Firebase Storage.
+// =========================================================
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // An admin is a logged-in user whose email has a document in /admins.
+    // (Firestore → Start collection "admins" → Document ID = the admin's email)
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.token.email.lower()));
+    }
+
+    function validRsvp(d) {
+      return d.keys().hasOnly(['name', 'email', 'attending', 'guests', 'dietary', 'message', 'createdAt'])
+        && d.keys().hasAll(['name', 'attending', 'guests', 'createdAt'])
+        && d.name is string && d.name.trim().size() > 0 && d.name.size() <= 120
+        && (!('email' in d)   || (d.email is string   && d.email.size()   <= 160))
+        && (!('dietary' in d) || (d.dietary is string && d.dietary.size() <= 200))
+        && (!('message' in d) || (d.message is string && d.message.size() <= 600))
+        && d.attending in ['Yes', 'No']
+        && d.guests is int && d.guests >= 0 && d.guests <= 10
+        && d.createdAt == request.time;
+    }
+
+    function validGuestId(guestId) {
+      return guestId.matches('^[A-Za-z0-9_-]{8,80}$');
+    }
+
+    function validFolder(d) {
+      return d.keys().hasOnly(['name', 'createdAt', 'updatedAt'])
+        && d.keys().hasAll(['name', 'createdAt', 'updatedAt'])
+        && d.name is string && d.name.trim().size() > 0 && d.name.size() <= 80
+        && d.createdAt == request.time
+        && d.updatedAt == request.time;
+    }
+
+    function validFolderUpdate(d) {
+      return d.keys().hasOnly(['name', 'createdAt', 'updatedAt'])
+        && d.name is string && d.name.trim().size() > 0 && d.name.size() <= 80
+        && d.createdAt == resource.data.createdAt
+        && d.updatedAt == request.time;
+    }
+
+    function validPhoto(guestId, d) {
+      return d.keys().hasOnly(['guestId', 'guestName', 'image', 'width', 'height', 'createdAt'])
+        && d.keys().hasAll(['guestId', 'guestName', 'image', 'width', 'height', 'createdAt'])
+        && d.guestId == guestId
+        && d.guestName is string && d.guestName.trim().size() > 0 && d.guestName.size() <= 80
+        && d.image is string
+        && d.image.size() > 32
+        && d.image.size() <= 700000
+        && d.image.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$')
+        && d.width is int && d.width > 0 && d.width <= 4000
+        && d.height is int && d.height > 0 && d.height <= 4000
+        && d.createdAt == request.time;
+    }
+
+    match /rsvps/{rsvpId} {
+      allow create: if validRsvp(request.resource.data);  // guests: add only
+      allow read, delete: if isAdmin();                    // admins: view & delete
+      allow update: if false;
+    }
+
+    // One folder per phone. The document id is the id saved on that phone.
+    // Guests may create or rename their own folder, but cannot list or read folders.
+    match /guestFolders/{guestId} {
+      allow create: if validGuestId(guestId) && validFolder(request.resource.data);
+      allow update: if validGuestId(guestId) && validFolderUpdate(request.resource.data);
+      allow read, delete: if isAdmin();
+
+      match /photos/{photoId} {
+        allow create: if validGuestId(guestId) && validPhoto(guestId, request.resource.data);
+        allow read, delete: if isAdmin();
+        allow update: if false;
+      }
+    }
+
+    // The admin list itself can't be read or changed from the website.
+    match /admins/{email} {
+      allow read, write: if false;
+    }
+  }
+}

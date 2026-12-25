@@ -1,0 +1,242 @@
+/* Guest photo page — spacious reception camera */
+body.guest-photos {
+  min-height: 100vh;
+  overflow-x: hidden;
+  background:
+    radial-gradient(ellipse at 50% -10%, #243e78 0%, #13244f 38%, #0b1630 72%);
+  color: var(--cream-50);
+}
+.gp-shell {
+  width: min(560px, 100%);
+  margin: 0 auto;
+  padding: max(28px, env(safe-area-inset-top)) 20px max(40px, env(safe-area-inset-bottom));
+}
+.gp-head {
+  text-align: center;
+  margin: 0 auto 1.8rem;
+  max-width: 28rem;
+}
+.gp-head .script {
+  font-size: clamp(2.6rem, 11vw, 3.6rem);
+  letter-spacing: .01em;
+}
+.gp-kicker {
+  margin-top: .55rem;
+  font-family: var(--sans);
+  font-size: .68rem;
+  letter-spacing: .34em;
+  text-transform: uppercase;
+  color: #e4cc96;
+}
+.gp-kicker-ink { color: var(--gold); margin-top: 0; }
+.gp-head h1 {
+  color: var(--cream-50);
+  font-weight: 500;
+  font-size: clamp(2rem, 8vw, 2.7rem);
+  margin-top: .35rem;
+}
+.gp-lead {
+  color: var(--cream-100);
+  margin: .7rem auto 0;
+  font-size: 1.12rem;
+  max-width: 22rem;
+}
+.gp-demo {
+  margin-top: 1rem;
+  padding: .7rem .9rem;
+  border: 1px solid rgba(184, 148, 90, .5);
+  border-radius: 999px;
+  color: #f3e2b8;
+  font-family: var(--sans);
+  font-size: .78rem;
+  letter-spacing: .02em;
+}
+.gp-card {
+  background: linear-gradient(180deg, #f7edd6 0%, var(--cream-50) 100%);
+  color: var(--ink);
+  border: 1px solid rgba(184, 148, 90, .35);
+  border-radius: 28px;
+  padding: 1.8rem 1.25rem 1.6rem;
+  box-shadow: 0 34px 70px -28px rgba(0, 0, 0, .62);
+}
+.gp-card h2 {
+  color: var(--navy-800);
+  font-size: clamp(1.9rem, 7vw, 2.3rem);
+  font-weight: 500;
+  margin: .35rem 0 .4rem;
+}
+.gp-note { color: var(--muted); font-size: 1.08rem; }
+.gp-label {
+  display: block;
+  margin: 1.4rem 0 .5rem;
+  font-family: var(--sans);
+  font-size: .7rem;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--navy-700);
+}
+.gp-card input[type="text"] {
+  width: 100%;
+  font: inherit;
+  font-size: 1.2rem;
+  background: #fffdf8;
+  border: 1px solid var(--cream-200);
+  border-radius: 14px;
+  padding: 1rem 1.05rem;
+  margin-bottom: .4rem;
+}
+.gp-card input[type="text"]:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(184, 148, 90, .22);
+}
+.gp-error { color: #8a4b4b; min-height: 1.3em; margin: .7rem 0 .8rem; font-size: 1.02rem; }
+.gp-status { color: var(--navy-700); min-height: 1.3em; margin: .85rem 0 0; font-size: 1.05rem; text-align: center; }
+.gp-who {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1.15rem;
+}
+.gp-who-name {
+  color: var(--navy-800);
+  font-size: 1.7rem;
+  line-height: 1.15;
+  margin-top: .15rem;
+}
+.gp-textbtn {
+  border: 0;
+  background: transparent;
+  color: var(--navy-700);
+  font-family: var(--sans);
+  font-size: .72rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  padding: .4rem 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.gp-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  background: #0b1630;
+  aspect-ratio: 3 / 4;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 0 0 1px rgba(228, 204, 150, .28);
+}
+.gp-stage video, .gp-stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.gp-stage[data-filter="vintage"] video,
+.gp-swatch[data-filter="vintage"] {
+  filter: sepia(.48) contrast(.92) brightness(1.04) saturate(.82);
+}
+.gp-stage[data-filter="warm"] video,
+.gp-swatch[data-filter="warm"] {
+  filter: sepia(.28) saturate(1.28) contrast(1.06) brightness(1.03) hue-rotate(-8deg);
+}
+.gp-stage[data-filter="mono"] video,
+.gp-swatch[data-filter="mono"] {
+  filter: grayscale(1) contrast(1.08) brightness(1.02);
+}
+.gp-stage[data-filter="fade"] video,
+.gp-swatch[data-filter="fade"] {
+  filter: contrast(.84) brightness(1.08) saturate(.72);
+}
+.gp-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 46%, rgba(48, 28, 12, .42) 100%);
+}
+.gp-stage-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1.6rem;
+  text-align: center;
+  color: var(--cream-100);
+  font-size: 1.15rem;
+}
+.gp-filters { margin-top: 1.25rem; }
+.gp-filters .gp-label { margin: 0 0 .7rem; text-align: center; }
+.gp-filter-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: .45rem;
+}
+.gp-filter {
+  min-width: 0;
+  border: 1px solid transparent;
+  background: transparent;
+  padding: .2rem .1rem .35rem;
+  border-radius: 14px;
+  cursor: pointer;
+  color: var(--navy-800);
+  font-family: var(--sans);
+  font-size: .62rem;
+  letter-spacing: .04em;
+  line-height: 1.25;
+}
+.gp-filter span:last-child {
+  display: block;
+  margin-top: .35rem;
+  overflow-wrap: anywhere;
+}
+.gp-filter.active {
+  border-color: var(--gold);
+  background: rgba(255, 253, 248, .7);
+}
+.gp-swatch {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  background:
+    radial-gradient(circle at 30% 28%, #f3e2b8 0 16%, transparent 17%),
+    linear-gradient(160deg, #d7b27a 0%, #8d6238 42%, #1d3363 100%);
+  box-shadow: inset 0 0 0 1px rgba(19, 36, 79, .12);
+}
+.gp-actions { display: grid; gap: .75rem; margin-top: 1.15rem; }
+.gp-actions .btn { width: 100%; padding: 1.05rem 1.2rem; }
+.gp-line, .gp-filebtn {
+  display: block;
+  text-align: center;
+  background: transparent;
+  color: var(--navy-800);
+  border: 1px solid rgba(19, 36, 79, .7);
+  width: 100%;
+}
+.gp-filebtn { cursor: pointer; }
+.gp-sent { margin-top: 1.8rem; }
+.gp-sent h2 { font-size: 1.45rem; margin-bottom: .8rem; text-align: center; }
+.gp-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .65rem;
+}
+.gp-strip img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 12px;
+  background: var(--cream-100);
+}
+@media (max-width: 380px) {
+  .gp-shell { padding-left: 14px; padding-right: 14px; }
+  .gp-card { padding: 1.45rem 1rem 1.35rem; }
+  .gp-filter { font-size: .58rem; }
+}
+@media (min-width: 720px) {
+  .gp-shell { padding-top: 48px; }
+  .gp-card { padding: 2.2rem 2rem 2rem; }
+  .gp-actions-split { grid-template-columns: 1.4fr .8fr; }
+}

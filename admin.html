@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Guest Photos Admin · Reden &amp; Josefa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Pinyon+Script&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="css/admin-photos.css">
+</head>
+<body class="admin checking">
+
+  <div class="admin-loading" id="admin-loading" role="status" aria-live="polite">
+    <span class="admin-spinner" aria-hidden="true"></span>
+    <p>Loading</p>
+  </div>
+
+  <section class="login" id="login" hidden>
+    <form class="login-card" id="login-form">
+      <p class="script">Reden &amp; Josefa</p>
+      <h1>Guest photos</h1>
+      <p class="muted" id="demo-note" hidden>Demo mode — password is <strong>demo</strong></p>
+      <div class="field" id="email-field">
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="username" value="admin@rsvp.com" required>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+      </div>
+      <p class="form-error" id="login-error" role="alert"></p>
+      <button class="btn btn-solid" id="login-btn" type="submit">Enter</button>
+      <a class="back" href="photos.html">← Guest photo page</a>
+    </form>
+  </section>
+
+  <section class="dash" id="dash" hidden>
+    <header class="dash-head">
+      <div>
+        <p class="script">Reception</p>
+        <h1>Guest photos</h1>
+      </div>
+      <div class="dash-actions">
+        <button class="btn btn-line" id="photos-refresh" type="button">Refresh photos</button>
+        <button class="btn btn-line" id="logout-btn" type="button">Log out</button>
+      </div>
+    </header>
+
+    <section id="photos-panel">
+      <p class="muted" id="photos-note">Each phone is its own folder, labeled with the guest's name.</p>
+
+      <div class="qr-card" id="qr-card">
+        <div class="qr-copy">
+          <h3>Reception QR code</h3>
+          <p class="muted" id="qr-help">Guests scan this to open the photo page. Set the live site address before printing.</p>
+          <label class="gp-admin-label" for="qr-url">Guest photo page address</label>
+          <input id="qr-url" type="url" inputmode="url" placeholder="https://YOUR-SITE.vercel.app/photos.html" autocomplete="off">
+          <p class="qr-flag" id="qr-flag">Placeholder address — replace it with the real site address before printing.</p>
+          <div class="qr-actions">
+            <button class="btn btn-line" id="qr-apply" type="button">Update QR</button>
+            <button class="btn btn-line" id="qr-download" type="button">Download QR</button>
+            <a class="btn btn-line" id="qr-open" href="photos.html?demo=1">Open guest page</a>
+          </div>
+        </div>
+        <div class="qr-preview">
+          <canvas id="qr-canvas" width="280" height="280" aria-label="QR code for the guest photo page"></canvas>
+          <p id="qr-caption"></p>
+        </div>
+      </div>
+
+      <p class="gp-admin-error" id="photos-error" role="alert"></p>
+      <div id="folder-view">
+        <div class="folder-grid" id="folder-grid"></div>
+        <p class="empty" id="folders-empty" hidden>No guest photos yet.</p>
+      </div>
+
+      <div id="album-view" hidden>
+        <div class="album-bar">
+          <button class="btn btn-line" id="album-back" type="button">← All folders</button>
+          <h3 id="album-title"></h3>
+        </div>
+        <div class="album-grid" id="album-grid"></div>
+        <p class="empty" id="album-empty" hidden>This folder has no photos.</p>
+      </div>
+    </section>
+  </section>
+
+  <div class="photo-lightbox" id="photo-lightbox" hidden>
+    <div class="photo-lightbox-card" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+      <p id="lightbox-title" class="visually-hidden">Guest photo</p>
+      <img id="lightbox-image" alt="Guest photo">
+      <div class="lightbox-actions">
+        <a class="btn btn-line" id="lightbox-download" download="guest-photo.jpg">Download</a>
+        <button class="btn btn-line" id="lightbox-delete" type="button">Delete</button>
+        <button class="btn btn-line" id="lightbox-close" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/photo-store.js"></script>
+  <script src="vendor/qrcode.js"></script>
+  <script src="js/admin.js"></script>
+  <script src="js/admin-photos.js"></script>
+</body>
+</html>
