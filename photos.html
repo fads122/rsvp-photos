@@ -47,6 +47,9 @@
         <video id="camera" playsinline autoplay muted hidden></video>
         <img id="preview" alt="Photo preview" hidden>
         <div class="gp-vignette" id="vignette" hidden aria-hidden="true"></div>
+        <div class="gp-grain" id="grain" hidden aria-hidden="true"></div>
+        <div class="gp-scanlines" id="scanlines" hidden aria-hidden="true"></div>
+        <div class="gp-stamp" id="stamp" hidden aria-hidden="true"><span id="stamp-time"></span><span id="stamp-date"></span></div>
         <div class="gp-stage-empty" id="stage-empty">
           <p>Open the camera, or choose a photo.</p>
         </div>
@@ -74,6 +77,14 @@
           <button class="gp-filter" type="button" role="radio" aria-checked="false" data-filter="fade">
             <span class="gp-swatch" data-filter="fade"></span>
             <span>Soft fade</span>
+          </button>
+          <button class="gp-filter" type="button" role="radio" aria-checked="false" data-filter="film">
+            <span class="gp-swatch" data-filter="film"></span>
+            <span>Film</span>
+          </button>
+          <button class="gp-filter" type="button" role="radio" aria-checked="false" data-filter="camcorder">
+            <span class="gp-swatch" data-filter="camcorder"></span>
+            <span>Camcorder</span>
           </button>
         </div>
       </div>

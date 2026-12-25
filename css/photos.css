@@ -134,6 +134,10 @@ body.guest-photos {
   object-fit: cover;
   display: block;
 }
+.gp-stage img {
+  object-fit: contain;
+  background: #0b1630;
+}
 .gp-stage[data-filter="vintage"] video,
 .gp-swatch[data-filter="vintage"] {
   filter: sepia(.48) contrast(.92) brightness(1.04) saturate(.82);
@@ -169,11 +173,14 @@ body.guest-photos {
 .gp-filters { margin-top: 1.25rem; }
 .gp-filters .gp-label { margin: 0 0 .7rem; text-align: center; }
 .gp-filter-row {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: .45rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .55rem .4rem;
 }
 .gp-filter {
+  flex: 0 0 68px;
+  width: 68px;
   min-width: 0;
   border: 1px solid transparent;
   background: transparent;
@@ -240,3 +247,47 @@ body.guest-photos {
   .gp-card { padding: 2.2rem 2rem 2rem; }
   .gp-actions-split { grid-template-columns: 1.4fr .8fr; }
 }
+
+.gp-stage[data-filter="film"] video,
+.gp-swatch[data-filter="film"] {
+  filter: sepia(.34) saturate(.78) contrast(.9) brightness(1.05) hue-rotate(-6deg);
+}
+.gp-stage[data-filter="camcorder"] video,
+.gp-swatch[data-filter="camcorder"] {
+  filter: saturate(.62) contrast(.82) brightness(1.08) sepia(.12);
+}
+.gp-grain, .gp-scanlines, .gp-stamp {
+  position: absolute;
+  pointer-events: none;
+}
+.gp-grain {
+  inset: 0;
+  opacity: .28;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.9'/%3E%3C/svg%3E");
+  background-size: 140px 140px;
+}
+.gp-scanlines {
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(20, 24, 28, 0) 0 2px,
+    rgba(20, 24, 28, .22) 2px 3px
+  );
+  mix-blend-mode: multiply;
+}
+.gp-stamp {
+  left: 7%;
+  bottom: 8%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  color: #f4f7f8;
+  font-family: "Courier New", Courier, monospace;
+  font-weight: 700;
+  font-size: clamp(1.05rem, 5.4vw, 1.55rem);
+  line-height: 1.05;
+  letter-spacing: .08em;
+  text-shadow: 0 1px 0 rgba(0,0,0,.35), 1px 0 0 rgba(255,255,255,.25);
+}
+.gp-stamp span { display: block; }

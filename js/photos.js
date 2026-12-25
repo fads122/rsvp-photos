@@ -12,7 +12,9 @@
     vintage: { css: "sepia(0.48) contrast(0.92) brightness(1.04) saturate(0.82)", vignette: true },
     warm: { css: "sepia(0.28) saturate(1.28) contrast(1.06) brightness(1.03) hue-rotate(-8deg)", vignette: false },
     mono: { css: "grayscale(1) contrast(1.08) brightness(1.02)", vignette: false },
-    fade: { css: "contrast(0.84) brightness(1.08) saturate(0.72)", vignette: false }
+    fade: { css: "contrast(0.84) brightness(1.08) saturate(0.72)", vignette: false },
+    film: { css: "sepia(0.34) saturate(0.78) contrast(0.9) brightness(1.05) hue-rotate(-6deg)", vignette: false, grain: 14, grade: "film" },
+    camcorder: { css: "saturate(0.62) contrast(0.82) brightness(1.08) sepia(0.12)", vignette: false, grain: 26, grade: "camcorder", scanlines: true, stamp: true }
   };
 
   const nameStep = $("name-step");
@@ -29,6 +31,7 @@
   let guestName = "";
   let filterName = "original";
   let mode = "idle";
+  let stampTimer = 0;
 
   if (PHOTO_STORE.isDemo) $("demo-banner").hidden = false;
 
@@ -55,13 +58,47 @@
     return id;
   }
 
+  function stampParts(date) {
+    const months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+    const hours = date.getHours();
+    const ampm = hours >= 12 ? "PM" : "AM";
+    const hour = hours % 12 || 12;
+    const minute = String(date.getMinutes()).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return {
+      time: ampm + "  " + hour + ":" + minute,
+      date: months[date.getMonth()] + " " + day + " " + date.getFullYear()
+    };
+  }
+
+  function updateLiveStamp() {
+    const parts = stampParts(new Date());
+    $("stamp-time").textContent = parts.time;
+    $("stamp-date").textContent = parts.date;
+  }
+
+  function syncOverlays() {
+    const spec = FILTERS[filterName] || FILTERS.original;
+    const live = mode === "live";
+    $("vignette").hidden = !(spec.vignette && live);
+    $("grain").hidden = !(spec.grain && live);
+    $("scanlines").hidden = !(spec.scanlines && live);
+    $("stamp").hidden = !(spec.stamp && live);
+    if (spec.stamp && live) {
+      updateLiveStamp();
+      if (!stampTimer) stampTimer = setInterval(updateLiveStamp, 15000);
+    } else if (stampTimer) {
+      clearInterval(stampTimer);
+      stampTimer = 0;
+    }
+  }
+
   function setFilter(name) {
     if (!FILTERS[name]) name = "original";
     filterName = name;
     writeStore(FILTER_KEY, name);
     stage.dataset.filter = name;
-    const showVignette = FILTERS[name].vignette && mode === "live";
-    $("vignette").hidden = !showVignette;
+    syncOverlays();
     document.querySelectorAll(".gp-filter").forEach((btn) => {
       const on = btn.dataset.filter === name;
       btn.classList.toggle("active", on);
@@ -95,7 +132,7 @@
     video.hidden = next !== "live";
     preview.hidden = next !== "review";
     stageEmpty.hidden = next !== "idle";
-    $("vignette").hidden = !(FILTERS[filterName].vignette && next === "live");
+    syncOverlays();
   }
 
   function stopCamera() {
@@ -219,6 +256,85 @@
     ctx.putImageData(img, 0, 0);
   }
 
+  function gradePixels(ctx, kind) {
+    const img = ctx.getImageData(0, 0, ctx.canvas.width, ctx.canvas.height);
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      let r = d[i], g = d[i + 1], b = d[i + 2];
+      if (kind === "film") {
+        // Golden-olive film: warm faded highlights, softer contrast, cooler blue pulled down.
+        r = r * 1.08 + 18;
+        g = g * 1.03 + 14;
+        b = b * 0.76 + 4;
+        const y = 0.3 * r + 0.5 * g + 0.2 * b;
+        r = y + (r - y) * 0.78;
+        g = y + (g - y) * 0.86;
+        b = y + (b - y) * 0.7;
+        r = (r - 128) * 0.88 + 132;
+        g = (g - 128) * 0.9 + 130;
+        b = (b - 128) * 0.86 + 122;
+        const hi = Math.max(0, (r + g + b) / 3 - 170) / 85;
+        r += 10 * hi;
+        g += 6 * hi;
+        b -= 4 * hi;
+      } else if (kind === "camcorder") {
+        const y = 0.299 * r + 0.587 * g + 0.114 * b;
+        r = y + (r - y) * 0.58;
+        g = y + (g - y) * 0.62;
+        b = y + (b - y) * 0.55;
+        r = (r - 128) * 0.78 + 138;
+        g = (g - 128) * 0.78 + 136;
+        b = (b - 128) * 0.76 + 132;
+        r = r * 0.98 + 8;
+        g = g * 0.99 + 7;
+        b = b * 0.96 + 6;
+      }
+      d[i] = clamp(r);
+      d[i + 1] = clamp(g);
+      d[i + 2] = clamp(b);
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
+  function addGrain(ctx, amount) {
+    const img = ctx.getImageData(0, 0, ctx.canvas.width, ctx.canvas.height);
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const n = (Math.random() - 0.5) * amount * 2;
+      d[i] = clamp(d[i] + n);
+      d[i + 1] = clamp(d[i + 1] + n);
+      d[i + 2] = clamp(d[i + 2] + n * 0.9);
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
+  function addScanlines(ctx) {
+    const { width, height } = ctx.canvas;
+    const step = Math.max(3, Math.round(height / 280));
+    ctx.fillStyle = "rgba(18, 22, 26, 0.16)";
+    for (let y = 0; y < height; y += step) ctx.fillRect(0, y, width, 1);
+  }
+
+  function addStamp(ctx, when) {
+    const { width, height } = ctx.canvas;
+    const parts = stampParts(when || new Date());
+    const size = Math.max(18, Math.round(width * 0.055));
+    const x = Math.round(width * 0.07);
+    const y = Math.round(height * 0.84);
+    ctx.save();
+    ctx.font = "700 " + size + "px 'Courier New', Courier, monospace";
+    ctx.textBaseline = "top";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = Math.max(2, size * 0.08);
+    ctx.strokeStyle = "rgba(30, 34, 38, 0.35)";
+    ctx.fillStyle = "#f3f6f7";
+    ctx.strokeText(parts.time, x, y);
+    ctx.fillText(parts.time, x, y);
+    ctx.strokeText(parts.date, x, y + size * 1.15);
+    ctx.fillText(parts.date, x, y + size * 1.15);
+    ctx.restore();
+  }
+
   function addVignette(ctx) {
     const { width, height } = ctx.canvas;
     const g = ctx.createRadialGradient(
@@ -231,18 +347,30 @@
     ctx.fillRect(0, 0, width, height);
   }
 
-  function filteredCanvas(sourceCanvas, name) {
+  function filteredCanvas(sourceCanvas, name, takenAt) {
     const canvas = document.createElement("canvas");
     canvas.width = sourceCanvas.width;
     canvas.height = sourceCanvas.height;
     const ctx = canvas.getContext("2d");
     const spec = FILTERS[name] || FILTERS.original;
-    const canCss = typeof ctx.filter === "string";
-    if (canCss && spec.css !== "none") ctx.filter = spec.css;
     ctx.drawImage(sourceCanvas, 0, 0);
-    ctx.filter = "none";
-    if (!canCss) applyPixelFallback(ctx, name);
+    if (spec.grade) {
+      gradePixels(ctx, spec.grade);
+    } else {
+      const canCss = typeof ctx.filter === "string";
+      if (canCss && spec.css !== "none") {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.filter = spec.css;
+        ctx.drawImage(sourceCanvas, 0, 0);
+        ctx.filter = "none";
+      } else if (!canCss) {
+        applyPixelFallback(ctx, name);
+      }
+    }
     if (spec.vignette) addVignette(ctx);
+    if (spec.grain) addGrain(ctx, spec.grain);
+    if (spec.scanlines) addScanlines(ctx);
+    if (spec.stamp) addStamp(ctx, takenAt);
     return canvas;
   }
 
@@ -267,9 +395,18 @@
     throw new Error("too-large");
   }
 
+  let bakedFor = null;
+  let baked = {};
   async function filteredPhoto() {
     if (!pending) throw new Error("no-photo");
-    return encodeCanvas(filteredCanvas(pending.canvas, filterName));
+    if (bakedFor !== pending) {
+      bakedFor = pending;
+      baked = {};
+    }
+    if (baked[filterName]) return baked[filterName];
+    const photo = await encodeCanvas(filteredCanvas(pending.canvas, filterName, pending.takenAt));
+    baked[filterName] = photo;
+    return photo;
   }
 
   async function renderReview() {
@@ -286,7 +423,7 @@
     const w = video.videoWidth;
     const h = video.videoHeight;
     if (!w || !h) throw new Error("no-frame");
-    return { canvas: captureCanvas(video, w, h), width: w, height: h };
+    return { canvas: captureCanvas(video, w, h), width: w, height: h, takenAt: new Date() };
   }
 
   async function compressFile(file) {
@@ -295,14 +432,14 @@
         const bitmap = await createImageBitmap(file);
         const canvas = captureCanvas(bitmap, bitmap.width, bitmap.height);
         if (bitmap.close) bitmap.close();
-        return { canvas, width: canvas.width, height: canvas.height };
+        return { canvas, width: canvas.width, height: canvas.height, takenAt: file.lastModified ? new Date(file.lastModified) : new Date() };
       } catch {}
     }
     const url = URL.createObjectURL(file);
     try {
       const img = await loadImage(url);
       const canvas = captureCanvas(img, img.naturalWidth, img.naturalHeight);
-      return { canvas, width: canvas.width, height: canvas.height };
+      return { canvas, width: canvas.width, height: canvas.height, takenAt: file.lastModified ? new Date(file.lastModified) : new Date() };
     } finally {
       URL.revokeObjectURL(url);
     }
