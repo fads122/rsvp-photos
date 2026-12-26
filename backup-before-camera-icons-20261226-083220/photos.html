@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0b1630">
+  <title>Share a photo · Reden &amp; Josefa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Pinyon+Script&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/photos.css">
+</head>
+<body class="guest-photos">
+  <main class="gp-shell">
+    <header class="gp-head">
+      <p class="script">Reden &amp; Josefa</p>
+      <p class="gp-kicker">Reception photos</p>
+      <h1>Share a photo</h1>
+      <p class="gp-lead">A picture from the evening, saved for the couple.</p>
+      <p class="gp-demo" id="demo-banner" hidden>Demo mode — photos stay in this browser and are not sent to the couple's live album.</p>
+    </header>
+
+    <section class="gp-card" id="name-step">
+      <p class="gp-kicker gp-kicker-ink">Welcome</p>
+      <h2>What's your name?</h2>
+      <p class="gp-note">Your photos will be kept together under this name.</p>
+      <form id="name-form">
+        <label class="gp-label" for="guest-name">Your name</label>
+        <input id="guest-name" name="name" type="text" maxlength="80" autocomplete="name" placeholder="John Doe" required>
+        <p class="gp-error" id="name-error" role="alert"></p>
+        <button class="btn btn-solid" type="submit">Continue</button>
+      </form>
+    </section>
+
+    <section class="gp-card" id="camera-step" hidden>
+      <div class="gp-who">
+        <div>
+          <p class="gp-kicker gp-kicker-ink">Photos from</p>
+          <p class="gp-who-name" id="who-name"></p>
+        </div>
+        <button class="gp-textbtn" id="change-name" type="button">Change name</button>
+      </div>
+
+      <div class="gp-stage" id="stage" data-filter="original">
+        <video id="camera" playsinline autoplay muted hidden></video>
+        <img id="preview" alt="Photo preview" hidden>
+        <div class="gp-vignette" id="vignette" hidden aria-hidden="true"></div>
+        <div class="gp-grain" id="grain" hidden aria-hidden="true"></div>
+        <div class="gp-scanlines" id="scanlines" hidden aria-hidden="true"></div>
+        <div class="gp-stamp" id="stamp" hidden aria-hidden="true"><span id="stamp-time"></span><span id="stamp-date"></span></div>
+        <div class="gp-stage-empty" id="stage-empty">
+          <p>Open the camera, or choose a photo.</p>
+        </div>
+      </div>
+
+      <div class="gp-filters" id="filter-bar">
+        <p class="gp-label" id="filter-label">Filter</p>
+        <div class="gp-filter-row" role="radiogroup" aria-labelledby="filter-label">
+          <button class="gp-filter active" type="button" role="radio" aria-checked="true" data-filter="original">
+            <span class="gp-swatch" data-filter="original"></span>
+            <span>Original</span>
+          </button>
+          <button class="gp-filter" type="button" role="radio" aria-checked="false" data-filter="vintage">
+            <span class="gp-swatch" data-filter="vintage"></span>
+            <span>Vintage</span>
+          </button>
+          <button class="gp-filter" type="button" role="radio" aria-checked="false" data-filter="warm">
+            <span class="gp-swatch" data-filter="warm"></span>
+            <span>Warm film</span>
+          </button>
+          <button class="gp-filter" type="button" role="radio" aria-checked="false" data-filter="mono">
+            <span class="gp-swatch" data-filter="mono"></span>
+            <span>Black &amp; white</span>
+          </button>
+          <button class="gp-filter" type="button" role="radio" aria-checked="false" data-filter="fade">
+            <span class="gp-swatch" data-filter="fade"></span>
+            <span>Soft fade</span>
+          </button>
+          <button class="gp-filter" type="button" role="radio" aria-checked="false" data-filter="film">
+            <span class="gp-swatch" data-filter="film"></span>
+            <span>Film</span>
+          </button>
+          <button class="gp-filter" type="button" role="radio" aria-checked="false" data-filter="camcorder">
+            <span class="gp-swatch" data-filter="camcorder"></span>
+            <span>Camcorder</span>
+          </button>
+        </div>
+      </div>
+
+      <p class="gp-status" id="status" role="status" aria-live="polite"></p>
+      <p class="gp-error" id="camera-error" role="alert"></p>
+
+      <div class="gp-actions" id="actions-idle">
+        <button class="btn btn-solid" id="open-camera" type="button">Open camera</button>
+        <label class="btn gp-filebtn" for="file-input">Choose a photo</label>
+        <input id="file-input" type="file" accept="image/*" capture="environment" hidden>
+      </div>
+
+      <div class="gp-actions gp-actions-split" id="actions-live" hidden>
+        <button class="btn btn-solid" id="shutter" type="button">Take photo</button>
+        <button class="btn gp-line" id="flip-camera" type="button">Flip camera</button>
+      </div>
+
+      <div class="gp-actions gp-actions-split" id="actions-review" hidden>
+        <button class="btn btn-solid" id="send-photo" type="button">Send photo</button>
+        <button class="btn gp-line" id="retake" type="button">Retake</button>
+      </div>
+
+      <div class="gp-sent" id="sent-wrap" hidden>
+        <h2>Sent from this phone</h2>
+        <div class="gp-strip" id="sent-strip"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/photo-store.js"></script>
+  <script src="js/photos.js"></script>
+</body>
+</html>
