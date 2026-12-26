@@ -110,6 +110,7 @@
   function showName() {
     stopCamera();
     pending = null;
+    document.body.classList.remove("gp-camera-on");
     nameStep.hidden = false;
     cameraStep.hidden = true;
     $("guest-name").value = guestName || readStore(NAME_KEY);
@@ -117,6 +118,7 @@
   }
 
   function showCamera() {
+    document.body.classList.add("gp-camera-on");
     nameStep.hidden = true;
     cameraStep.hidden = false;
     $("who-name").textContent = guestName;
@@ -557,7 +559,8 @@
     if (!pending) return;
     const btn = $("send-photo");
     btn.disabled = true;
-    btn.textContent = "Sending…";
+    btn.classList.add("is-busy");
+    btn.setAttribute("aria-label", "Sending photo");
     $("camera-error").textContent = "";
     $("status").textContent = "";
     try {
@@ -583,7 +586,8 @@
         : "Couldn't send that photo. Please try again.";
     } finally {
       btn.disabled = false;
-      btn.textContent = "Send photo";
+      btn.classList.remove("is-busy");
+      btn.setAttribute("aria-label", "Send photo");
     }
   });
 

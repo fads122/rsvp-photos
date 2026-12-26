@@ -291,3 +291,141 @@ body.guest-photos {
   text-shadow: 0 1px 0 rgba(0,0,0,.35), 1px 0 0 rgba(255,255,255,.25);
 }
 .gp-stamp span { display: block; }
+
+
+/* Camera screen: preview and icon controls stay on one phone screen */
+body.gp-camera-on .gp-shell {
+  padding-top: max(10px, env(safe-area-inset-top));
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  padding-left: 14px;
+  padding-right: 14px;
+}
+body.gp-camera-on .gp-head {
+  margin-bottom: .45rem;
+}
+body.gp-camera-on .gp-head .script {
+  font-size: 1.85rem;
+  line-height: 1;
+}
+body.gp-camera-on .gp-kicker,
+body.gp-camera-on .gp-head h1,
+body.gp-camera-on .gp-lead {
+  display: none;
+}
+body.gp-camera-on .gp-demo {
+  margin-top: .35rem;
+  padding: .28rem .7rem;
+  font-size: .68rem;
+}
+body.gp-camera-on .gp-card {
+  padding: .7rem .7rem .65rem;
+  border-radius: 22px;
+}
+body.gp-camera-on .gp-who {
+  margin-bottom: .45rem;
+  align-items: center;
+}
+body.gp-camera-on .gp-who .gp-kicker-ink { display: none; }
+body.gp-camera-on .gp-who-name {
+  font-size: 1.15rem;
+  margin-top: 0;
+}
+body.gp-camera-on .gp-stage {
+  aspect-ratio: auto;
+  height: min(52vh, 430px);
+  border-radius: 18px;
+}
+.gp-iconbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.35rem;
+  margin-top: .55rem;
+  min-height: 64px;
+}
+.gp-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid rgba(19, 36, 79, .28);
+  background: #fffdf8;
+  color: var(--navy-800);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  box-shadow: 0 8px 18px -14px rgba(11, 22, 48, .7);
+}
+.gp-icon svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.gp-icon-main {
+  width: 58px;
+  height: 58px;
+  background: var(--navy-800);
+  color: var(--cream-50);
+  border-color: var(--navy-800);
+}
+.gp-icon-shutter {
+  width: 68px;
+  height: 68px;
+  background: #fffdf8;
+  border: 2px solid var(--navy-800);
+}
+.gp-shutter-ring {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--navy-800);
+  box-shadow: inset 0 0 0 3px #fffdf8;
+}
+.gp-icon-spacer { width: 48px; height: 48px; }
+.gp-icon.is-busy { opacity: .55; }
+.gp-icon:focus-visible, .gp-filter:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+body.gp-camera-on .gp-filters { margin-top: .45rem; }
+body.gp-camera-on .gp-filter-row {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  gap: .22rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: .1rem .1rem .25rem;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+body.gp-camera-on .gp-filter-row::-webkit-scrollbar { display: none; }
+body.gp-camera-on .gp-filter {
+  flex: 0 0 42px;
+  width: 42px;
+  padding: .12rem .05rem .2rem;
+  font-size: .55rem;
+}
+body.gp-camera-on .gp-filter-row { justify-content: center; }
+body.gp-camera-on .gp-filter span:last-child {
+  margin-top: .18rem;
+  overflow-wrap: normal;
+  white-space: nowrap;
+  letter-spacing: 0;
+  font-size: .5rem;
+}
+body.gp-camera-on .gp-status,
+body.gp-camera-on .gp-error {
+  margin: .15rem 0 0;
+  min-height: 0;
+  font-size: .92rem;
+}
+body.gp-camera-on .gp-sent { margin-top: .7rem; }
+@media (max-height: 740px) {
+  body.gp-camera-on .gp-stage { height: min(46vh, 340px); }
+  body.gp-camera-on .gp-icon-shutter { width: 60px; height: 60px; }
+  body.gp-camera-on .gp-shutter-ring { width: 44px; height: 44px; }
+}

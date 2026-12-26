@@ -55,9 +55,38 @@
         </div>
       </div>
 
+      <div class="gp-iconbar" id="actions-idle">
+        <button class="gp-icon gp-icon-main" id="open-camera" type="button" aria-label="Open camera">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6H9l1.2-1.6A1.5 1.5 0 0 1 11.4 4h1.2a1.5 1.5 0 0 1 1.2.6L15 6h2.5A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5v-8Z"/><circle cx="12" cy="12.4" r="3.2"/></svg>
+        </button>
+        <label class="gp-icon" id="choose-photo" for="file-input" aria-label="Choose a photo">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.4"/><path d="m7 16 3.2-3.4 2.3 2.3L15.2 12 18 16"/></svg>
+        </label>
+        <input id="file-input" type="file" accept="image/*" capture="environment" hidden>
+      </div>
+
+      <div class="gp-iconbar" id="actions-live" hidden>
+        <button class="gp-icon gp-icon-side" id="flip-camera" type="button" aria-label="Flip camera">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h7.5A4.5 4.5 0 0 1 19 11.5"/><path d="m7 7 2.2-2.2M7 7l2.2 2.2"/><path d="M17 17H9.5A4.5 4.5 0 0 1 5 12.5"/><path d="m17 17-2.2-2.2M17 17l-2.2 2.2"/></svg>
+        </button>
+        <button class="gp-icon gp-icon-shutter" id="shutter" type="button" aria-label="Take photo">
+          <span class="gp-shutter-ring" aria-hidden="true"></span>
+        </button>
+        <span class="gp-icon-spacer" aria-hidden="true"></span>
+      </div>
+
+      <div class="gp-iconbar" id="actions-review" hidden>
+        <button class="gp-icon gp-icon-side" id="retake" type="button" aria-label="Retake">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 8.5A6 6 0 1 1 6 12"/><path d="M7.5 4.8v3.7H3.8"/></svg>
+        </button>
+        <button class="gp-icon gp-icon-main" id="send-photo" type="button" aria-label="Send photo">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h12"/><path d="m13 7 5 5-5 5"/></svg>
+        </button>
+        <span class="gp-icon-spacer" aria-hidden="true"></span>
+      </div>
+
       <div class="gp-filters" id="filter-bar">
-        <p class="gp-label" id="filter-label">Filter</p>
-        <div class="gp-filter-row" role="radiogroup" aria-labelledby="filter-label">
+        <div class="gp-filter-row" role="radiogroup" aria-label="Filter">
           <button class="gp-filter active" type="button" role="radio" aria-checked="true" data-filter="original">
             <span class="gp-swatch" data-filter="original"></span>
             <span>Original</span>
@@ -72,11 +101,11 @@
           </button>
           <button class="gp-filter" type="button" role="radio" aria-checked="false" data-filter="mono">
             <span class="gp-swatch" data-filter="mono"></span>
-            <span>Black &amp; white</span>
+            <span>B&amp;W</span>
           </button>
           <button class="gp-filter" type="button" role="radio" aria-checked="false" data-filter="fade">
             <span class="gp-swatch" data-filter="fade"></span>
-            <span>Soft fade</span>
+            <span>Fade</span>
           </button>
           <button class="gp-filter" type="button" role="radio" aria-checked="false" data-filter="film">
             <span class="gp-swatch" data-filter="film"></span>
@@ -91,22 +120,6 @@
 
       <p class="gp-status" id="status" role="status" aria-live="polite"></p>
       <p class="gp-error" id="camera-error" role="alert"></p>
-
-      <div class="gp-actions" id="actions-idle">
-        <button class="btn btn-solid" id="open-camera" type="button">Open camera</button>
-        <label class="btn gp-filebtn" for="file-input">Choose a photo</label>
-        <input id="file-input" type="file" accept="image/*" capture="environment" hidden>
-      </div>
-
-      <div class="gp-actions gp-actions-split" id="actions-live" hidden>
-        <button class="btn btn-solid" id="shutter" type="button">Take photo</button>
-        <button class="btn gp-line" id="flip-camera" type="button">Flip camera</button>
-      </div>
-
-      <div class="gp-actions gp-actions-split" id="actions-review" hidden>
-        <button class="btn btn-solid" id="send-photo" type="button">Send photo</button>
-        <button class="btn gp-line" id="retake" type="button">Retake</button>
-      </div>
 
       <div class="gp-sent" id="sent-wrap" hidden>
         <h2>Sent from this phone</h2>
